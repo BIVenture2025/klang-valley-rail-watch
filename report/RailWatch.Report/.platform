@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "RailWatch"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0dffa9e5-62cd-5289-b578-f31dc04dcd07"
+  }
+}

@@ -1,0 +1,665 @@
+/// Home table for every measure.
+table _measures
+	lineageTag: df4811d3-b4ed-5121-b38b-2c1e70fe00d8
+
+	/// Last day in the station-to-station data.
+	measure 'As Of' = Local.Setting ( _measures[AsOf] )
+		formatString: d mmm yyyy
+		displayFolder: Core
+		lineageTag: 2ec04ce3-6ea9-5497-816e-014396c97b0e
+
+	/// Trips between stations, counted at the station where they start. A traveller who changes to or from the Shah Alam Line passes the gates again and counts twice.
+	measure Trips = SUM ( fact_station_day[Entries] )
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 1fabf5a1-9985-5c8c-8913-043d7d10aa9f
+
+	/// Trips on the last day in the data.
+	measure 'Trips Latest Day' = Local.OnLatestDay ( [Trips] )
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: ffc256f5-dde8-5bf6-a571-04b26466824e
+
+	/// Trips the forecast expected for the last day, made up to a week earlier.
+	measure 'Expected Latest Day' = Local.OnLatestDay ( SUM ( fact_watch[Expected] ) )
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 079a9ca8-4acd-5e59-aa97-b636a8b8f8ad
+
+	/// Last day's trips against the forecast.
+	measure 'Against Forecast %' = DIVIDE ( [Trips Latest Day] - [Expected Latest Day], [Expected Latest Day] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Core
+		lineageTag: 610b859e-744d-5fe3-bc23-4c60759d4bc8
+
+	/// Trips a day over the latest 28 days.
+	measure 'Daily Average' = Local.DailyAverage ( 0 )
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 3e71eea1-2cd3-5eef-9c49-ff378237c3c8
+
+	/// Trips a day over the same 28 weekdays a year earlier.
+	measure 'Daily Average Last Year' =
+			VAR DaysBack = Local.Setting ( _measures[YearBackDays] )
+			VAR Result = Local.DailyAverage ( DaysBack )
+			RETURN Result
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 75c56d20-7361-59ff-9bc4-eb58f2572148
+
+	/// Daily average against the same 28 weekdays a year earlier; blank for stations that were not open.
+	measure 'Change on Last Year %' =
+			VAR LastYearAverage = [Daily Average Last Year]
+			VAR Result = IF ( NOT ISBLANK ( LastYearAverage ), DIVIDE ( [Daily Average] - LastYearAverage, LastYearAverage ) )
+			RETURN Result
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Core
+		lineageTag: b18039e3-b922-5d3d-90a3-a91e3fe1b5de
+
+	/// The same change for the five lines that ran in both years. The fairer growth figure: the new line's trips are left out.
+	measure 'Change on Last Year, Older Lines %' = CALCULATE ( [Change on Last Year %], dim_station[StationGroup] <> "Shah Alam Line" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Core
+		lineageTag: ef1577cd-9189-5ea9-8551-723f6f3df75b
+
+	/// Trips a day over the seven days up to the day shown, last 52 weeks.
+	measure '7-Day Average' = Local.WeekAverage ( 0 )
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 22e0321b-37a2-5ed6-993d-a00ac0295952
+
+	/// The same week a year earlier.
+	measure '7-Day Average a Year Earlier' =
+			VAR DaysBack = Local.Setting ( _measures[YearBackDays] )
+			VAR Result = Local.WeekAverage ( DaysBack )
+			RETURN Result
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 0545fcdc-2b86-5f1e-9e14-3a7c2707e682
+
+	/// Average trips on a working day in the period shown.
+	measure 'Trips per Working Day' =
+			VAR WorkingDays =
+			    CALCULATE (
+			        DISTINCTCOUNT ( fact_station_day[Date] ),
+			        REMOVEFILTERS ( dim_station ),
+			        dim_date[IsWorkingDay] = 1
+			    )
+			VAR Result = DIVIDE ( CALCULATE ( [Trips], dim_date[IsWorkingDay] = 1 ), WorkingDays )
+			RETURN Result
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 87e7ffef-81fe-57e1-afaf-278d650ed337
+
+	/// Average trips by day of the week over the latest 28 days.
+	measure 'Weekday Average' =
+			VAR LastDay = Local.Setting ( _measures[AsOf] )
+			VAR WindowDays = Local.Setting ( _measures[WindowDays] )
+			VAR Result =
+			    CALCULATE (
+			        DIVIDE ( [Trips], CALCULATE ( DISTINCTCOUNT ( fact_station_day[Date] ), REMOVEFILTERS ( dim_station ) ) ),
+			        VALUES ( dim_date[Weekday] ),  -- a filter on the date key clears the calendar, so the weekday is put back
+			        dim_date[Date] > LastDay - WindowDays,
+			        dim_date[Date] <= LastDay
+			    )
+			RETURN Result
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: ebe7d6ea-32e6-5da7-8ba0-29d74921949c
+
+	/// Station longitude, for the map.
+	measure Longitude = AVERAGE ( dim_station[Longitude] )
+		formatString: 0.000
+		displayFolder: Map
+		lineageTag: ed4ec7df-8946-50ac-96a8-a529bc5c6a7b
+
+	/// Station latitude, for the map.
+	measure Latitude = AVERAGE ( dim_station[Latitude] )
+		formatString: 0.000
+		displayFolder: Map
+		lineageTag: 13bdd415-58f9-5706-9b24-2971612ee006
+
+	/// The publisher's audited trips by line. A trip over two lines counts on both.
+	measure 'Line Trips' = SUM ( fact_line_day[Trips] )
+		formatString: #,0
+		displayFolder: Lines
+		lineageTag: 1ba90027-0b3a-5f4a-952c-aa6111093e00
+
+	/// Average audited trips on a working day.
+	measure 'Line Trips per Working Day' =
+			DIVIDE (
+			    CALCULATE ( [Line Trips], dim_date[IsWorkingDay] = 1 ),
+			    CALCULATE ( DISTINCTCOUNT ( fact_line_day[Date] ), dim_date[IsWorkingDay] = 1 )
+			)
+		formatString: #,0
+		displayFolder: Lines
+		lineageTag: 57d02d8e-50c9-53ab-a85f-4f6d8fcbae9b
+
+	/// Audited trips a working day in the latest month of line data.
+	measure 'Line Trips Latest Month' = Local.LineMonth ( 0 )
+		formatString: #,0
+		displayFolder: Lines
+		lineageTag: 9a9883b4-930e-57ca-a8ef-aab44cd36b38
+
+	/// Audited trips a working day in the same month a year earlier.
+	measure 'Line Trips a Year Earlier' = Local.LineMonth ( 12 )  -- allowed: twelve months, in the name
+		formatString: #,0
+		displayFolder: Lines
+		lineageTag: 0325d37b-3fa5-5dc9-a189-fa1f0674cd4e
+
+	/// Audited Shah Alam Line trips.
+	measure 'Shah Alam Line Trips' = CALCULATE ( [Line Trips], dim_line[LineCode] = "SA" )
+		formatString: #,0
+		displayFolder: Shah Alam Line
+		lineageTag: 976ad55b-e163-5e94-8769-b80891f71706
+
+	/// Prasarana's estimate of daily riders in the first year, as reported at the opening.
+	measure 'First-Year Estimate' = IF ( NOT ISBLANK ( [Shah Alam Line Trips] ), Local.Setting ( _measures[DailyTarget] ) )
+		formatString: #,0
+		displayFolder: Shah Alam Line
+		lineageTag: e1e869d5-4b13-5062-aa15-719bebd80140
+
+	/// Audited trips a day since fares began, every day of the week.
+	measure 'Shah Alam Line Daily Average' =
+			VAR FirstPaidDay = Local.Setting ( _measures[FaresFrom] )
+			VAR Result =
+			    CALCULATE (
+			        AVERAGE ( fact_line_day[Trips] ),
+			        dim_line[LineCode] = "SA",
+			        dim_date[Date] >= FirstPaidDay
+			    )
+			RETURN Result
+		formatString: #,0
+		displayFolder: Shah Alam Line
+		lineageTag: f164f59d-ec02-59f7-bd00-c33cd9ee025f
+
+	/// Audited trips a day while travel on the line was free.
+	measure 'Shah Alam Line Free Period Average' =
+			VAR FirstDay = Local.Setting ( _measures[OpenedOn] )
+			VAR FirstPaidDay = Local.Setting ( _measures[FaresFrom] )
+			VAR Result =
+			    CALCULATE (
+			        AVERAGE ( fact_line_day[Trips] ),
+			        dim_line[LineCode] = "SA",
+			        dim_date[Date] >= FirstDay,
+			        dim_date[Date] < FirstPaidDay
+			    )
+			RETURN Result
+		formatString: #,0
+		displayFolder: Shah Alam Line
+		lineageTag: 51c03e1b-be11-5d6b-8b2c-af1c134ef616
+
+	/// Daily average since fares began against the first-year estimate.
+	measure 'Share of Estimate' = DIVIDE ( [Shah Alam Line Daily Average], Local.Setting ( _measures[DailyTarget] ) )
+		formatString: 0%
+		displayFolder: Shah Alam Line
+		lineageTag: e4c77c06-a2c5-507a-aa46-febb0fb4fccb
+
+	/// Shah Alam Line trips in the station-to-station file, from the first paid day.
+	measure 'Shah Alam Trips by Kind' = SUM ( fact_sa_flow[Trips] )
+		formatString: #,0
+		displayFolder: Shah Alam Line
+		lineageTag: c8d4ca6c-a4ac-5e89-a6fd-aaa7b9a36624
+
+	/// Share of Shah Alam Line trips that start or end at Bandar Utama or Glenmarie 2.
+	measure 'Interchange Share' =
+			DIVIDE (
+			    CALCULATE ( [Shah Alam Trips by Kind], fact_sa_flow[TripKind] = "Uses an interchange" ),
+			    CALCULATE ( [Shah Alam Trips by Kind], REMOVEFILTERS ( fact_sa_flow[TripKind] ) )
+			)
+		formatString: 0%
+		displayFolder: Shah Alam Line
+		lineageTag: c9da39a9-1447-59b6-82b9-4f0649581529
+
+	/// Working-day entries expected with no new line: last year's level at the growth seen from January to June.
+	measure 'Entries Expected' = SUM ( fact_effect[Expected] )
+		formatString: #,0
+		displayFolder: Shah Alam Line
+		lineageTag: 6ead4b78-da8a-5ec5-b011-baa92ac5d3a0
+
+	/// Working-day entries since fares began, up to the last full month.
+	measure 'Entries Now' = CALCULATE ( SUM ( fact_effect[After] ), NOT ISBLANK ( fact_effect[Expected] ) )
+		formatString: #,0
+		displayFolder: Shah Alam Line
+		lineageTag: dc7eb669-4b9b-594a-90b8-86c63fcd191d
+
+	/// Working-day entries now against expected.
+	measure 'Entries Gap' = SUM ( fact_effect[Extra] )
+		formatString: +#,0;-#,0;0
+		displayFolder: Shah Alam Line
+		lineageTag: 240308e8-45af-521d-83f7-d51ae1452b72
+
+	/// Working-day entries now against expected, in percent.
+	measure 'Entries Gap %' = DIVIDE ( [Entries Gap], [Entries Expected] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Shah Alam Line
+		lineageTag: 765592bb-8e4f-5c17-b6f4-90e98c316b50
+
+	/// Entries gap after taking out the change seen at stations far from the line. A comparison, not proof of cause.
+	measure 'Line Effect' =
+			VAR NetworkDrift = Local.InGroup ( [Entries Gap %], "Rest of network" )
+			VAR Result = [Entries Gap] - [Entries Expected] * NetworkDrift
+			RETURN Result
+		formatString: +#,0;-#,0;0
+		displayFolder: Shah Alam Line
+		lineageTag: 853df58b-71d8-50d5-8cd1-c1e11c769a41
+
+	/// Line effect at the two linked stations on the older lines, Glenmarie and Bandar Utama.
+	measure 'Interchange Gain' = Local.InGroup ( [Line Effect], "Interchange" )
+		formatString: +#,0;-#,0;0
+		displayFolder: Shah Alam Line
+		lineageTag: 6d70d704-ffd2-5015-9630-00488e1f9ceb
+
+	/// Line effect at the older stations within 5 km of the new line, interchanges left out.
+	measure 'Nearby Change' = Local.InGroup ( [Line Effect], "Nearby" )
+		formatString: +#,0;-#,0;0
+		displayFolder: Shah Alam Line
+		lineageTag: efcdc479-6089-587c-8e6b-e04a99a8458a
+
+	/// Fall at nearby stations as a share of the gain at the interchanges.
+	measure 'Moved Share' = DIVIDE ( -[Nearby Change], [Interchange Gain] )
+		formatString: 0%
+		displayFolder: Shah Alam Line
+		lineageTag: 05762e9a-b062-5bec-a4f7-17d8ef84a879
+
+	/// Trips a day between the two stations in the last full month.
+	measure 'Route Trips per Day' = Local.RouteMonth ( 0 )
+		formatString: #,0
+		displayFolder: Routes
+		lineageTag: 63e6590c-6c22-57b9-aa73-f5cb27d82cc0
+
+	/// 1 when the routes table lists the route: at least 800 trips a day, or any route once a start or end station is chosen.
+	measure 'Route Listed' =
+			VAR FromAll = COUNTROWS ( ALLSELECTED ( dim_station[Station] ) ) = COUNTROWS ( ALL ( dim_station[Station] ) )
+			VAR ToAll = COUNTROWS ( ALLSELECTED ( dim_destination[Destination] ) ) = COUNTROWS ( ALL ( dim_destination[Destination] ) )
+			VAR LeastTrips = IF ( FromAll && ToAll, 800, 0 )
+			VAR RouteTrips = [Route Trips per Day]
+			VAR Result = IF ( RouteTrips > 0 && RouteTrips >= LeastTrips, 1 )
+			RETURN Result
+		formatString: 0
+		displayFolder: Routes
+		lineageTag: 5ec69f79-d4ec-5095-ba37-e6101c9c461a
+
+	/// Trips a day in the same month a year earlier.
+	measure 'Route Trips a Year Earlier' = Local.RouteMonth ( 12 )  -- allowed: twelve months, in the name
+		formatString: #,0
+		displayFolder: Routes
+		lineageTag: c37334f5-e537-5cd8-b25f-601294a6b5ba
+
+	/// Trips a day against the same month a year earlier.
+	measure 'Route Change %' =
+			VAR YearEarlier = [Route Trips a Year Earlier]
+			VAR Result = IF ( NOT ISBLANK ( YearEarlier ), DIVIDE ( [Route Trips per Day] - YearEarlier, YearEarlier ) )
+			RETURN Result
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Routes
+		lineageTag: bdbb73a1-22cc-5927-bfe2-525645454bfd
+
+	/// Share of all trips in the last full month.
+	measure 'Share of Trips' =
+			DIVIDE (
+			    [Route Trips per Day],
+			    CALCULATE ( [Route Trips per Day], REMOVEFILTERS ( dim_station ), REMOVEFILTERS ( dim_destination ) )
+			)
+		formatString: 0.0%
+		displayFolder: Routes
+		lineageTag: 835b58a8-8589-5b5d-9f0f-82219b9d0375
+
+	/// Trips expected for the next 14 days.
+	measure Forecast = Local.ForecastPick ( fact_forecast[Forecast], fact_forecast_network[Forecast] )
+		formatString: #,0
+		displayFolder: Forecast
+		lineageTag: 0c987735-1ba3-5729-bcae-4eae47a03ed5
+
+	/// Low end of the range, for one station or the whole network.
+	measure 'Forecast Low' =
+			IF (
+			    HASONEVALUE ( dim_station[StationCode] ) || NOT ISCROSSFILTERED ( dim_station ),
+			    Local.ForecastPick ( fact_forecast[Low], fact_forecast_network[Low] )
+			)
+		formatString: #,0
+		displayFolder: Forecast
+		lineageTag: 7bb5565e-bbf3-5798-b9cc-dd400a948845
+
+	/// High end of the range, for one station or the whole network.
+	measure 'Forecast High' =
+			IF (
+			    HASONEVALUE ( dim_station[StationCode] ) || NOT ISCROSSFILTERED ( dim_station ),
+			    Local.ForecastPick ( fact_forecast[High], fact_forecast_network[High] )
+			)
+		formatString: #,0
+		displayFolder: Forecast
+		lineageTag: afd4aed2-8d2a-5903-949f-e742292cb9fb
+
+	/// Trips on each of the latest 28 days, shown beside the forecast.
+	measure 'Actual Last 28 Days' =
+			VAR DayShown = MAX ( dim_date[Date] )
+			VAR AsOfDate = Local.Setting ( _measures[AsOf] )
+			VAR FirstDay = AsOfDate - Local.Setting ( _measures[WindowDays] )
+			VAR Result = IF ( DayShown > FirstDay && DayShown <= AsOfDate, [Trips] )
+			RETURN Result
+		formatString: #,0
+		displayFolder: Forecast
+		lineageTag: a1f54ef6-2de0-50e4-b396-f2b8a1a5f227
+
+	/// Average miss per station and day in the test, as a share of actual entries.
+	measure 'Forecast Error' = DIVIDE ( SUM ( fact_backtest[ModelError] ), SUM ( fact_backtest[Actual] ) )
+		formatString: 0.0%
+		displayFolder: Forecast
+		lineageTag: 6afc87f5-eb83-50b7-862f-030a55a53c8d
+
+	/// The same miss when last week's same weekday is used as the forecast.
+	measure 'Last Week Error' = DIVIDE ( SUM ( fact_backtest[FloorError] ), SUM ( fact_backtest[Actual] ) )
+		formatString: 0.0%
+		displayFolder: Forecast
+		lineageTag: ff246ab5-e911-5b4b-8eb1-39dd86acbb60
+
+	/// Share of station days that fell inside the forecast range in the test.
+	measure 'Range Held' = Local.Setting ( _measures[RangeCoverage] )
+		formatString: 0%
+		displayFolder: Forecast
+		lineageTag: 45ede6b4-b1c2-554d-a2ca-677013f8e952
+
+	/// Entries on the day.
+	measure 'Station Entries' = SUM ( fact_watch[Actual] )
+		formatString: #,0
+		displayFolder: Unusual days
+		lineageTag: 8cb38c69-da6d-5d89-b9a4-67254b07108a
+
+	/// Entries the forecast expected for the day.
+	measure 'Station Expected' = SUM ( fact_watch[Expected] )
+		formatString: #,0
+		displayFolder: Unusual days
+		lineageTag: 13c8fcaa-fc29-5b4f-9ecb-77c8deeb9720
+
+	/// Entries against the forecast.
+	measure 'Station Gap' = SUM ( fact_watch[Gap] )
+		formatString: +#,0;-#,0;0
+		displayFolder: Unusual days
+		lineageTag: 19947cff-e17d-56b9-b8bf-c6f4bbfdcbbd
+
+	/// Station days far from the forecast: at least 4 times the station's usual miss, 20% and 500 entries.
+	measure 'Unusual Station Days' = COALESCE ( SUM ( fact_watch[IsUnusual] ), 0 )
+		formatString: #,0
+		displayFolder: Unusual days
+		lineageTag: 4f314f8f-dc8a-57b7-8d16-cfc38f197fda
+
+	/// Stations far from the forecast on the last day in the data.
+	measure 'Unusual Stations Latest Day' = Local.OnLatestDay ( [Unusual Station Days] )
+		formatString: #,0
+		displayFolder: Unusual days
+		lineageTag: 2c9025cd-cb59-5d39-82eb-09cb8778903e
+
+	measure 'PS P1' = "The latest 28 days averaged " & FORMAT ( [Daily Average], "#,0" ) & " trips a day, " & FORMAT ( ABS ( [Change on Last Year %] ), "0.0%" ) & IF ( [Change on Last Year %] < 0, " below", " above" ) & " the same weekdays a year earlier; " & FORMAT ( ABS ( [Change on Last Year, Older Lines %] ), "0.0%" ) & IF ( [Change on Last Year, Older Lines %] < 0, " below", " above" ) & " without the new Shah Alam Line."
+		isHidden
+		displayFolder: Report text
+		lineageTag: e92daba1-e75c-5fe2-bd58-54628e29b826
+
+	measure 'PS P2' = "The two linked stations gained " & FORMAT ( [Interchange Gain], "#,0" ) & " entries a working day. Nearby stations fell " & FORMAT ( -[Nearby Change], "#,0" ) & " below expected, " & FORMAT ( [Moved Share], "0%" ) & " of that gain."
+		isHidden
+		displayFolder: Report text
+		lineageTag: 6c682d4c-0bd1-58da-b2a1-a12b8ca91140
+
+	measure 'PS P3' = "Latest 28 days. " & IF ( NOT ISCROSSFILTERED ( dim_station ), "Without the new Shah Alam Line: " & FORMAT ( [Change on Last Year, Older Lines %], "+0.0%;-0.0%" ) & ". " ) & "Pick a line or a station, or click a dot on the map."
+		isHidden
+		displayFolder: Report text
+		lineageTag: 4d7ab8b8-ba70-5ed4-8966-a692e3ed832e
+
+	measure 'PS P4' = "Trips a day between stations in " & FORMAT ( Local.Setting ( _measures[LastFullMonth] ), "mmmm yyyy" ) & ", the last full month."
+		isHidden
+		displayFolder: Report text
+		lineageTag: a8136731-89b9-5314-a989-d0dc8cc27808
+
+	measure 'PS P5' = "In tests the forecast missed by " & FORMAT ( [Forecast Error], "0.0%" ) & " per station and day; last week's same weekday missed by " & FORMAT ( [Last Week Error], "0.0%" ) & "."
+		isHidden
+		displayFolder: Report text
+		lineageTag: d8a87b5b-2bf5-5508-88c6-14eb7a73e118
+
+	measure 'PT P1' =
+			VAR DayNote = Local.OnLatestDay ( SELECTEDVALUE ( dim_date[Note] ) )
+			VAR DayText = FORMAT ( [As Of], "dddd d mmmm" ) & IF ( NOT ISBLANK ( DayNote ), " (" & DayNote & ")" )
+			VAR Result = DayText & ": " & FORMAT ( [Trips Latest Day], "#,0" ) & " trips, " & FORMAT ( ABS ( [Against Forecast %] ), "0.0%" ) & IF ( [Against Forecast %] < 0, " below", " above" ) & " forecast"
+			RETURN Result
+		isHidden
+		displayFolder: Report text
+		lineageTag: 99f8522e-7a62-5b3d-90c2-533caea27ff6
+
+	measure 'PT P2' = "The Shah Alam Line carries " & FORMAT ( [Shah Alam Line Daily Average], "#,0" ) & " trips a day, " & FORMAT ( [Share of Estimate], "0%" ) & " of the first-year estimate"
+		isHidden
+		displayFolder: Report text
+		lineageTag: 2728a3d5-afad-52d0-9d9a-beceb1e053c5
+
+	measure 'PT P3' =
+			VAR Result = Local.StationsShown ( "All stations" ) & ": " & FORMAT ( [Daily Average], "#,0" ) & " entries a day" & IF ( NOT ISBLANK ( [Change on Last Year %] ), ", " & FORMAT ( ABS ( [Change on Last Year %] ), "0.0%" ) & IF ( [Change on Last Year %] < 0, " below", " above" ) & " a year earlier" )
+			RETURN Result
+		isHidden
+		displayFolder: Report text
+		lineageTag: f46612aa-3ae1-5f80-ad22-0d079182c2e6
+
+	measure 'PT P4' =
+			VAR TopRoute = TOPN ( 1, SUMMARIZE ( fact_route_month, dim_station[Station], dim_destination[Destination] ), [Route Trips per Day] )
+			VAR Result = "Busiest route: " & MAXX ( TopRoute, dim_station[Station] ) & " to " & MAXX ( TopRoute, dim_destination[Destination] ) & ", " & FORMAT ( MAXX ( TopRoute, [Route Trips per Day] ), "#,0" ) & " trips a day"
+			RETURN Result
+		isHidden
+		displayFolder: Report text
+		lineageTag: 5da52240-156d-533d-b9dd-d1232c251fd0
+
+	measure 'PT P5' =
+			VAR PeakDay = TOPN ( 1, FILTER ( VALUES ( dim_date[Date] ), NOT ISBLANK ( [Forecast] ) ), [Forecast] )
+			VAR PeakDate = MAXX ( PeakDay, dim_date[Date] )
+			VAR PeakTrips = MAXX ( PeakDay, [Forecast] )
+			VAR Result = "Busiest day ahead: " & FORMAT ( PeakDate, "dddd d mmmm" ) & ", about " & FORMAT ( MROUND ( PeakTrips, 10 ^ MAX ( 0, INT ( LOG10 ( PeakTrips ) ) - 2 ) ), "#,0" ) & " trips"
+			RETURN Result
+		isHidden
+		displayFolder: Report text
+		lineageTag: f0cec700-aa23-574d-857b-c38f52a53ca3
+
+	measure 'Text Source' = "Source: data.gov.my (Prasarana), CC BY 4.0. Independent analysis, not affiliated with Prasarana, Rapid KL or the Government of Malaysia. Trips to " & FORMAT ( [As Of], "d mmm yyyy" ) & "."
+		isHidden
+		displayFolder: Report text
+		lineageTag: 49c07b9e-0e21-5d40-9933-3655233c1017
+
+	measure 'VS P2 groups' = "Fares period to " & FORMAT ( Local.Setting ( _measures[EffectTo] ), "d mmm yyyy" ) & ". Expected = last year at the growth seen from January to June."
+		isHidden
+		displayFolder: Report text
+		lineageTag: b73e77f5-b92b-583b-8d8f-9def1f54791b
+
+	measure 'VS P2 sa_trend' = "Free until 31 July: " & FORMAT ( [Shah Alam Line Free Period Average], "#,0" ) & " a day. Since fares began: " & FORMAT ( [Shah Alam Line Daily Average], "#,0" ) & ". Audited data to " & FORMAT ( Local.Setting ( _measures[LineDataTo] ), "d mmm yyyy" ) & "."
+		isHidden
+		displayFolder: Report text
+		lineageTag: 01fac73a-5146-5815-a9fb-484aad900a09
+
+	measure 'VS P5 err' = Local.Setting ( _measures[BacktestWeeks] ) & " weekly tests, 14 days ahead. Lower is better."
+		isHidden
+		displayFolder: Report text
+		lineageTag: af19e37e-fd48-5766-a52d-582e1c61a25f
+
+	measure 'VS P5 fc' = "In tests " & FORMAT ( [Range Held], "0%" ) & " of station days fell between low and high"
+		isHidden
+		displayFolder: Report text
+		lineageTag: f4d582a6-ed10-5c02-859b-0e027914fc98
+
+	measure 'VT P1 by_line' = "Trips a working day by line, " & FORMAT ( Local.Setting ( _measures[LineDataTo] ), "mmmm yyyy" )
+		isHidden
+		displayFolder: Report text
+		lineageTag: 66c9014f-6cb2-5d74-bb1c-9eabe1a6af1d
+
+	measure 'VT P2 kinds' = FORMAT ( [Interchange Share], "0%" ) & " of Shah Alam Line trips use an interchange station"
+		isHidden
+		displayFolder: Report text
+		lineageTag: 3c7b0b6c-22bb-5b8e-8f0b-dd7562a3773b
+
+	measure 'VT P5 fc' = Local.StationsShown ( "Whole network" ) & ": trips a day, latest 28 days and next " & Local.Setting ( _measures[HorizonDays] )
+		isHidden
+		displayFolder: Report text
+		lineageTag: 42c7f083-6153-5583-b682-b16be8aacfec
+
+	measure 'VT P5 unusual' = "Unusual days: " & [Unusual Station Days] & IF ( [Unusual Station Days] = 1, " station day in the latest 28 days was far", " station days in the latest 28 were far" ) & " from the forecast"
+		isHidden
+		displayFolder: Report text
+		lineageTag: b085df8c-004a-5e37-a782-018fe87b15db
+
+	column AsOf
+		dataType: dateTime
+		isHidden
+		lineageTag: da4ee232-2033-544d-a56a-832846580b63
+		summarizeBy: none
+		sourceColumn: AsOf
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineDataTo
+		dataType: dateTime
+		isHidden
+		lineageTag: fa363bd5-fff9-5273-8073-6eea6e9ee1eb
+		summarizeBy: none
+		sourceColumn: LineDataTo
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column OpenedOn
+		dataType: dateTime
+		isHidden
+		lineageTag: 1dbcf0e6-f414-5ca2-afa3-43a2f76b4852
+		summarizeBy: none
+		sourceColumn: OpenedOn
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column FaresFrom
+		dataType: dateTime
+		isHidden
+		lineageTag: 926ee5c2-ce26-5f2b-b045-2ffb739ca219
+		summarizeBy: none
+		sourceColumn: FaresFrom
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column DailyTarget
+		dataType: int64
+		isHidden
+		lineageTag: 5ef5b3e3-2979-5dd1-b4f9-d28bc6fc3188
+		summarizeBy: none
+		sourceColumn: DailyTarget
+
+		annotation SummarizationSetBy = Automatic
+
+	column NearbyKm
+		dataType: double
+		isHidden
+		lineageTag: 7301c7a9-8b70-5ac4-b7cf-383dc8de28fe
+		summarizeBy: none
+		sourceColumn: NearbyKm
+
+		annotation SummarizationSetBy = Automatic
+
+	column HorizonDays
+		dataType: int64
+		isHidden
+		lineageTag: 5a3d4d46-ac3a-5bb2-89e4-3b256f33423e
+		summarizeBy: none
+		sourceColumn: HorizonDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column EffectFrom
+		dataType: dateTime
+		isHidden
+		lineageTag: f23bcaa8-f8cc-5763-b694-0a4c020e122c
+		summarizeBy: none
+		sourceColumn: EffectFrom
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column EffectTo
+		dataType: dateTime
+		isHidden
+		lineageTag: f96e5910-a18e-5601-9e9e-0c0ee2b83ae7
+		summarizeBy: none
+		sourceColumn: EffectTo
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnusualPct
+		dataType: double
+		isHidden
+		lineageTag: 3be86a18-917b-548d-b8be-a33770fe7826
+		summarizeBy: none
+		sourceColumn: UnusualPct
+
+		annotation SummarizationSetBy = Automatic
+
+	column UnusualGap
+		dataType: int64
+		isHidden
+		lineageTag: 52ff6866-95d2-5da2-bef1-373a65b91c11
+		summarizeBy: none
+		sourceColumn: UnusualGap
+
+		annotation SummarizationSetBy = Automatic
+
+	column BacktestWeeks
+		dataType: int64
+		isHidden
+		lineageTag: d8faeb80-6663-5d4d-b7e4-54dad4646420
+		summarizeBy: none
+		sourceColumn: BacktestWeeks
+
+		annotation SummarizationSetBy = Automatic
+
+	column LastFullMonth
+		dataType: dateTime
+		isHidden
+		lineageTag: 0305cc87-503f-50cc-a80f-2674978bfc2c
+		summarizeBy: none
+		sourceColumn: LastFullMonth
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column RangeCoverage
+		dataType: double
+		isHidden
+		lineageTag: 38cda8e8-a1f2-557c-99db-f8120886bf39
+		summarizeBy: none
+		sourceColumn: RangeCoverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column WindowDays
+		dataType: int64
+		isHidden
+		lineageTag: 3ade5ed9-dfd7-56eb-8e24-aaab4bb4177a
+		summarizeBy: none
+		sourceColumn: WindowDays
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearBackDays
+		dataType: int64
+		isHidden
+		lineageTag: a563e99f-633f-5276-a553-1c89d49f0fe6
+		summarizeBy: none
+		sourceColumn: YearBackDays
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _measures = entity
+		mode: directLake
+		source
+			entityName: gold_settings
+			expressionSource: 'DirectLake - LH_KVRail'
+

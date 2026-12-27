@@ -1,0 +1,69 @@
+/// Forecast test: 12 weekly starts, model against last week's same weekday.
+table fact_backtest
+	isHidden
+	lineageTag: 63015d03-b4ac-5a7b-8ef5-1ca8b455df27
+
+	column Origin
+		dataType: dateTime
+		isHidden
+		lineageTag: 47b16756-c2a9-549f-9ff1-2deb9128e6e8
+		summarizeBy: none
+		sourceColumn: Origin
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: d80ec8e6-76c7-57ab-a63c-e0e46bffe9c5
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayType
+		dataType: string
+		isHidden
+		lineageTag: a484a635-27e3-5179-ac86-6de8c8b3d235
+		summarizeBy: none
+		sourceColumn: DayType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual
+		dataType: double
+		isHidden
+		lineageTag: 06e8dcc3-f07e-58cf-bc7f-d26257efd6c1
+		summarizeBy: none
+		sourceColumn: Actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModelError
+		dataType: double
+		isHidden
+		lineageTag: 82a3a5de-f219-50e5-a4ce-98ab354eac92
+		summarizeBy: none
+		sourceColumn: ModelError
+
+		annotation SummarizationSetBy = Automatic
+
+	column FloorError
+		dataType: double
+		isHidden
+		lineageTag: 8053262f-a25a-52ca-9407-ff0cfb02d9e0
+		summarizeBy: none
+		sourceColumn: FloorError
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_backtest = entity
+		mode: directLake
+		source
+			entityName: fact_backtest
+			expressionSource: 'DirectLake - LH_KVRail'
+

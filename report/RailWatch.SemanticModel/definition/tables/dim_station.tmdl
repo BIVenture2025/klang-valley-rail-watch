@@ -1,0 +1,111 @@
+/// One row per station gate code (166), where a trip starts.
+table dim_station
+	lineageTag: 3a5468ac-7735-515d-ae53-675dfa8d70ee
+
+	/// Station code used at the gates, for example KJ15.
+	column StationCode
+		dataType: string
+		lineageTag: 09bd5a5f-baa5-5e3a-961c-a23d7ba5dbe3
+		summarizeBy: none
+		sourceColumn: StationCode
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Station name.
+	column StationName
+		dataType: string
+		lineageTag: 1d94eeaf-06ed-53c0-a9ce-3da4973acf47
+		summarizeBy: none
+		sourceColumn: StationName
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Station name with its code. Interchanges have one entry per line.
+	column Station
+		dataType: string
+		lineageTag: fed3490e-b14a-5566-a4c1-1d610263e698
+		summarizeBy: none
+		sourceColumn: Station
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineCode
+		dataType: string
+		isHidden
+		lineageTag: 9987f18f-5ba9-5538-8ffb-5059555ea0c9
+		summarizeBy: none
+		sourceColumn: LineCode
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Line the station's gates belong to.
+	column Line
+		dataType: string
+		lineageTag: 2360e662-cf47-5ae9-b5dc-2120b2b7a932
+		summarizeBy: none
+		sourceColumn: Line
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		isHidden
+		lineageTag: 3785baf6-0c5e-5520-a79a-4a19227f97a4
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitude
+		dataType: double
+		isHidden
+		lineageTag: 68137d62-45e5-5dbd-b9f1-364d392ab6dc
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Straight-line distance to the nearest Shah Alam Line station, km.
+	column KmToShahAlamLine
+		dataType: double
+		formatString: 0.0
+		lineageTag: 55d484e1-c94b-51a0-b435-5989fdbcc79d
+		summarizeBy: none
+		sourceColumn: KmToShahAlamLine
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nearest Shah Alam Line station.
+	column NearestShahAlam
+		dataType: string
+		lineageTag: 2664d222-2839-57f3-aa52-1bfbd98535d5
+		summarizeBy: none
+		sourceColumn: NearestShahAlam
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Shah Alam Line, Interchange (within 0.5 km of it), Nearby (within 5 km) or Rest of network.
+	column StationGroup
+		dataType: string
+		lineageTag: 7a90ac4a-033b-5391-958b-781fe11f0c67
+		summarizeBy: none
+		sourceColumn: StationGroup
+		sortByColumn: GroupOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	column GroupOrder
+		dataType: int64
+		isHidden
+		lineageTag: aeb496b9-0f63-5b2b-837c-2107ab5d1967
+		summarizeBy: none
+		sourceColumn: GroupOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_station = entity
+		mode: directLake
+		source
+			entityName: dim_station
+			expressionSource: 'DirectLake - LH_KVRail'
+

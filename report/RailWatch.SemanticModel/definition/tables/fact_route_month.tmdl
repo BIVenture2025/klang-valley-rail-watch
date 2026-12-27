@@ -1,0 +1,48 @@
+/// Trips per pair of stations and month.
+table fact_route_month
+	lineageTag: f6d9bed9-e3b0-5f7d-a414-08cf408d87d7
+
+	column MonthStart
+		dataType: dateTime
+		isHidden
+		lineageTag: 6b909909-72c4-5d40-ae29-346d0c4fdd1e
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column FromCode
+		dataType: string
+		isHidden
+		lineageTag: 58715278-15e3-5532-82cd-9296c41fb9e2
+		summarizeBy: none
+		sourceColumn: FromCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ToCode
+		dataType: string
+		isHidden
+		lineageTag: 177c8ffd-41b7-5521-93b3-12f5f21ac89b
+		summarizeBy: none
+		sourceColumn: ToCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trips
+		dataType: int64
+		isHidden
+		lineageTag: 87c996e9-43c8-5bd3-858b-767a2a4a219d
+		summarizeBy: none
+		sourceColumn: Trips
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_route_month = entity
+		mode: directLake
+		source
+			entityName: fact_route_month
+			expressionSource: 'DirectLake - LH_KVRail'
+

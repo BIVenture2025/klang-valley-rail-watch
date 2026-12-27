@@ -1,0 +1,64 @@
+relationship r_dim_station_linecode
+	fromColumn: dim_station.LineCode
+	toColumn: dim_line.LineCode
+
+relationship r_fact_station_day_date
+	fromColumn: fact_station_day.Date
+	toColumn: dim_date.Date
+
+relationship r_fact_station_day_stationcode
+	fromColumn: fact_station_day.StationCode
+	toColumn: dim_station.StationCode
+
+relationship r_fact_route_month_monthstart
+	fromColumn: fact_route_month.MonthStart
+	toColumn: dim_date.Date
+
+relationship r_fact_route_month_fromcode
+	fromColumn: fact_route_month.FromCode
+	toColumn: dim_station.StationCode
+
+relationship r_fact_route_month_tocode
+	fromColumn: fact_route_month.ToCode
+	toColumn: dim_destination.StationCode
+
+relationship r_fact_line_day_date
+	fromColumn: fact_line_day.Date
+	toColumn: dim_date.Date
+
+relationship r_fact_line_day_linecode
+	fromColumn: fact_line_day.LineCode
+	toColumn: dim_line.LineCode
+
+relationship r_fact_sa_flow_date
+	fromColumn: fact_sa_flow.Date
+	toColumn: dim_date.Date
+
+relationship r_fact_effect_stationcode
+	fromColumn: fact_effect.StationCode
+	toColumn: dim_station.StationCode
+
+relationship r_fact_forecast_date
+	fromColumn: fact_forecast.Date
+	toColumn: dim_date.Date
+
+relationship r_fact_forecast_stationcode
+	fromColumn: fact_forecast.StationCode
+	toColumn: dim_station.StationCode
+
+relationship r_fact_forecast_network_date
+	fromColumn: fact_forecast_network.Date
+	toColumn: dim_date.Date
+
+relationship r_fact_watch_date
+	fromColumn: fact_watch.Date
+	toColumn: dim_date.Date
+
+relationship r_fact_watch_stationcode
+	fromColumn: fact_watch.StationCode
+	toColumn: dim_station.StationCode
+
+relationship r_fact_backtest_date
+	fromColumn: fact_backtest.Date
+	toColumn: dim_date.Date
+

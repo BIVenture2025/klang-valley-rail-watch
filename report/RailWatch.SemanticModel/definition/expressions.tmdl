@@ -1,0 +1,7 @@
+/// Direct Lake binding to LH_KVRail via OneLake (Lakehouse without schemas).
+expression 'DirectLake - LH_KVRail' =
+		let
+		    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/<your-workspace-id>/<your-lakehouse-id>", [HierarchicalNavigation=true])
+		in
+		    Source
+

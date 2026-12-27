@@ -1,0 +1,94 @@
+/// Name of what the filters show: one station, one line, a number of stations, or the given text. @param allText text when nothing is chosen.
+function 'Local.StationsShown' =
+		( allText : STRING VAL ) =>
+			VAR OneStation = SELECTEDVALUE ( dim_station[Station] )
+			VAR OneLine = SELECTEDVALUE ( dim_line[Line] )
+			VAR WholeLine = NOT ISFILTERED ( dim_station ) && NOT ISBLANK ( OneLine )
+			VAR Result =
+			    SWITCH (
+			        TRUE (),
+			        NOT ISCROSSFILTERED ( dim_station ), allText,
+			        NOT ISBLANK ( OneStation ), OneStation,
+			        WholeLine, OneLine,
+			        COUNTROWS ( dim_station ) & " stations"
+			    )
+			RETURN Result
+	lineageTag: 7557fec8-f1fb-53b8-958a-bab96b6a8173
+
+/// One value from the settings row. @param settingColumn column of the settings table.
+function 'Local.Setting' =
+		( settingColumn : COLUMNREF ) =>
+			MAXX ( ALL ( _measures ), settingColumn )
+	lineageTag: e55a7410-1219-5807-9b06-c2e9044ba3e6
+
+/// A value on the last day in the data. @param valueExpr the value to read.
+function 'Local.OnLatestDay' =
+		( valueExpr : SCALAR EXPR ) =>
+			VAR AsOfDate = Local.Setting ( _measures[AsOf] )
+			VAR Result = CALCULATE ( valueExpr, REMOVEFILTERS ( dim_date ), dim_date[Date] = AsOfDate )
+			RETURN Result
+	lineageTag: ee41e11b-1a81-5121-bd1d-fc66586f17ea
+
+/// Trips a day over the 28 days that end daysBack days before the last day in the data. @param daysBack 0 for the latest 28 days, 364 for the same weekdays a year earlier.
+function 'Local.DailyAverage' =
+		( daysBack : INT64 ) =>
+			VAR LastDay = Local.Setting ( _measures[AsOf] ) - daysBack
+			VAR WindowDays = Local.Setting ( _measures[WindowDays] )
+			VAR WindowTrips =
+			    CALCULATE (
+			        SUM ( fact_station_day[Entries] ),
+			        REMOVEFILTERS ( dim_date ),
+			        dim_date[Date] > LastDay - WindowDays,
+			        dim_date[Date] <= LastDay
+			    )
+			VAR Result = DIVIDE ( WindowTrips, WindowDays )
+			RETURN Result
+	lineageTag: d37970d7-088c-5278-88f1-48e9da993b13
+
+/// Average trips a day over the seven days up to the day shown, for the last 52 weeks. @param daysBack 0 for the day itself, 364 for the same week a year earlier.
+function 'Local.WeekAverage' =
+		( daysBack : INT64 ) =>
+			VAR DayShown = MAX ( dim_date[Date] )
+			VAR AsOfDate = Local.Setting ( _measures[AsOf] )
+			VAR FirstDay = AsOfDate - Local.Setting ( _measures[YearBackDays] )
+			VAR WeekTrips =
+			    CALCULATE (
+			        SUM ( fact_station_day[Entries] ),
+			        REMOVEFILTERS ( dim_date ),
+			        dim_date[Date] > DayShown - daysBack - 7,  -- allowed: seven days, in the name
+			        dim_date[Date] <= DayShown - daysBack
+			    )
+			VAR Result = IF ( DayShown > FirstDay && DayShown <= AsOfDate, DIVIDE ( WeekTrips, 7 ) )  -- allowed: seven days, in the name
+			RETURN Result
+	lineageTag: e9a2ed10-b177-5d7c-9358-af9381832a74
+
+/// Audited line trips a working day in the latest month of line data. @param monthsBack 0 for that month, 12 for the same month a year earlier.
+function 'Local.LineMonth' =
+		( monthsBack : INT64 ) =>
+			VAR LatestMonth = EOMONTH ( Local.Setting ( _measures[LineDataTo] ), -1 ) + 1
+			VAR MonthShown = EDATE ( LatestMonth, -monthsBack )
+			VAR Result = CALCULATE ( [Line Trips per Working Day], REMOVEFILTERS ( dim_date ), dim_date[MonthStart] = MonthShown )
+			RETURN Result
+	lineageTag: d06d0a7c-6c9d-58ae-96b1-f33554339fda
+
+/// Trips a day between stations in the last full month. @param monthsBack 0 for that month, 12 for the same month a year earlier.
+function 'Local.RouteMonth' =
+		( monthsBack : INT64 ) =>
+			VAR MonthShown = EDATE ( Local.Setting ( _measures[LastFullMonth] ), -monthsBack )
+			VAR MonthTrips = CALCULATE ( SUM ( fact_route_month[Trips] ), REMOVEFILTERS ( dim_date ), dim_date[Date] = MonthShown )
+			VAR Result = DIVIDE ( MonthTrips, DAY ( EOMONTH ( MonthShown, 0 ) ) )
+			RETURN Result
+	lineageTag: bf219f83-afe4-5302-9a12-ab6b01f9526e
+
+/// A value for one group of stations. @param valueExpr the value to read. @param groupName Interchange, Nearby or Rest of network.
+function 'Local.InGroup' =
+		( valueExpr : SCALAR EXPR, groupName : STRING ) =>
+			CALCULATE ( valueExpr, REMOVEFILTERS ( dim_station ), dim_station[StationGroup] = groupName )
+	lineageTag: 9eb54d83-7f61-5afa-981c-76557532d5af
+
+/// The station forecast when a station or line is chosen, the network forecast otherwise. @param stationColumn column of fact_forecast. @param networkColumn column of fact_forecast_network.
+function 'Local.ForecastPick' =
+		( stationColumn : COLUMNREF, networkColumn : COLUMNREF ) =>
+			IF ( ISCROSSFILTERED ( dim_station ), SUMX ( fact_forecast, stationColumn ), SUMX ( fact_forecast_network, networkColumn ) )
+	lineageTag: e5dd506e-9185-5367-a9d9-7b9d435c2bee
+

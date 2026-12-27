@@ -1,0 +1,32 @@
+model Model
+	culture: en-MY
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-MY
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_station
+ref table dim_destination
+ref table dim_line
+ref table dim_date
+ref table fact_station_day
+ref table fact_route_month
+ref table fact_line_day
+ref table fact_sa_flow
+ref table fact_effect
+ref table fact_forecast
+ref table fact_forecast_network
+ref table fact_watch
+ref table fact_backtest
+ref table gold_load
+ref table _measures
+
+ref cultureInfo en-MY
+
+

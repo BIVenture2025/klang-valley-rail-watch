@@ -1,0 +1,6 @@
+work/
+__pycache__/
+fabric/ids.json
+fabric/job_*.json
+checks/facts_result.json
+.pbi/

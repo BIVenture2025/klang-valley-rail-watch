@@ -1,0 +1,255 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klang Valley Rail Watch: rebuild guide</title>
+<meta name="description" content="Rebuild a daily rail ridership pipeline, forecast and report on Microsoft Fabric, or run it on a laptop. Real open data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--paper:#EFEAE0;--paper2:#E5DED1;--paper3:#F7F4EE;--white:#FCFAF7;
+ --ink:#16191E;--ink2:#2A3038;--ink3:#5C6470;--slate:#5C6E7C;--slate2:#8A9AA6;
+ --verm:#D8452C;--amber:#E5A94E;--sage:#7C8B7A;--line:rgba(22,25,30,.13);
+ --line2:rgba(22,25,30,.07);--serif:"Fraunces",Palatino,Georgia,serif;
+ --sans:"Inter","Segoe UI",-apple-system,Helvetica,Arial,sans-serif;
+ --mono:"SFMono-Regular",Consolas,Menlo,monospace}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16.5px;
+ line-height:1.68;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;line-height:1.14}
+a{color:var(--verm);text-decoration:none}a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.86em;background:var(--paper2);padding:.12em .38em;border-radius:3px}
+.shell{display:grid;grid-template-columns:268px 1fr;max-width:1340px;margin:0 auto}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;padding:30px 20px 40px;
+ border-right:1px solid var(--line)}
+.main{padding:44px 56px 120px;min-width:0}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:static;height:auto;
+ border-right:0;border-bottom:1px solid var(--line)}.main{padding:26px 18px 70px}}
+.brand{font-family:var(--serif);font-size:19px;line-height:1.2}
+.brand small{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.17em;
+ text-transform:uppercase;color:var(--slate2);margin-bottom:7px}
+.prog{margin:18px 0 20px}
+.progbar{height:5px;background:var(--paper2);border-radius:3px;overflow:hidden}
+.progfill{height:100%;width:0;background:var(--verm);transition:width .35s}
+.progtxt{font-size:11.5px;color:var(--ink3);margin-top:7px}
+.nav a{display:block;padding:6px 10px;border-radius:5px;font-size:13.5px;color:var(--ink2);
+ border-left:2px solid transparent}
+.nav a:hover{background:var(--paper3);text-decoration:none}
+.nav a.on{background:var(--white);border-left-color:var(--verm);font-weight:600;color:var(--ink)}
+.nav .grp{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--slate2);
+ margin:17px 0 5px;padding-left:10px}
+.tog{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink3);margin-top:18px;
+ padding:9px 10px;background:var(--paper3);border-radius:6px;cursor:pointer;border:1px solid var(--line2)}
+.tog input{accent-color:var(--verm)}
+.hero{border-bottom:1px solid var(--line);padding-bottom:32px;margin-bottom:38px}
+.kick{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--verm);font-weight:600;
+ margin-bottom:13px}
+.hero h1{font-size:clamp(31px,4.4vw,50px);margin-bottom:15px}
+.lede{font-size:19px;color:var(--ink2);max-width:66ch}
+.facts{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px}
+.fact b{display:block;font-family:var(--serif);font-size:26px;line-height:1}
+.fact span{font-size:11.5px;color:var(--ink3)}
+section{scroll-margin-top:18px;margin-bottom:50px}
+h2{font-size:31px;margin-bottom:6px}h3{font-size:20px;margin:28px 0 9px}
+.sub{color:var(--ink3);font-size:15px;margin-bottom:20px;max-width:70ch}
+p{margin-bottom:14px;max-width:72ch}
+ul,ol{margin:0 0 15px 24px}li{margin-bottom:8px;max-width:70ch}
+figure{margin:20px 0 24px}
+figure img{width:100%;border:1px solid var(--line);border-radius:9px;display:block;background:var(--white)}
+figcaption{font-size:12.5px;color:var(--ink3);margin-top:9px;font-style:italic}
+.step{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:26px 30px;
+ margin-bottom:20px}
+.shead{display:flex;gap:15px;align-items:flex-start;margin-bottom:4px}
+.sno{flex:none;width:34px;height:34px;border-radius:8px;background:var(--ink);color:var(--paper);
+ font-family:var(--serif);font-size:16px;display:grid;place-items:center;margin-top:3px}
+.shead h3{margin:0;font-size:21px;flex:1}
+.chk{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--ink3);cursor:pointer;
+ flex:none;padding-top:7px;user-select:none}
+.chk input{accent-color:var(--sage);width:16px;height:16px}
+.meta{font-size:11.5px;color:var(--slate2);margin:0 0 15px 49px}
+.step.done{opacity:.6}.step.done .sno{background:var(--sage)}
+.plain{font-size:16.5px;color:var(--ink2)}
+.why{background:var(--paper3);border-radius:8px;padding:13px 17px;margin:14px 0;font-size:14.5px}
+.why b{color:var(--ink)}
+.code{position:relative;margin:14px 0}
+.code pre{background:#1B1F26;color:#E8E3DA;padding:15px 17px;border-radius:8px;overflow-x:auto;
+ font-family:var(--mono);font-size:12.6px;line-height:1.62}
+.cp{position:absolute;top:7px;right:8px;background:#2E353F;color:#C8CDD4;border:0;padding:4px 10px;
+ border-radius:5px;font-size:11px;cursor:pointer;font-family:var(--sans)}
+.cp:hover{background:#3C4552;color:#fff}.cp.ok{background:var(--sage);color:#fff}
+details{margin:14px 0;border-radius:0 7px 7px 0}
+details summary{cursor:pointer;font-weight:600;font-size:14.5px;list-style:none;display:flex;
+ gap:9px;align-items:baseline;padding:12px 17px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";font-size:12px;transition:transform .18s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 17px 15px 34px;font-size:14.5px}
+.trap{border-left:3px solid var(--verm);background:#FBF0EC}
+.trap summary{color:#A8321F}
+.tech{border-left:3px solid var(--slate2);background:var(--paper3)}
+.tech summary{color:var(--slate)}
+.note{border-left:3px solid var(--slate2);background:var(--paper3);padding:13px 17px;
+ border-radius:0 7px 7px 0;margin:15px 0;font-size:14.5px}
+.warn{border-left:3px solid var(--amber);background:#FDF6E9;padding:13px 17px;
+ border-radius:0 7px 7px 0;margin:15px 0;font-size:14.5px}
+.win{border-left:3px solid var(--sage);background:#F1F4EF;padding:13px 17px;
+ border-radius:0 7px 7px 0;margin:15px 0;font-size:14.5px}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.2px}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);
+ border-bottom:1.5px solid var(--line);padding:9px 11px 9px 0}
+td{padding:10px 11px 10px 0;border-bottom:1px solid var(--line2);vertical-align:top}
+.dl{display:block;background:var(--ink);color:var(--paper);padding:18px 22px;border-radius:10px;
+ margin:18px 0;text-decoration:none}
+.dl:hover{text-decoration:none;background:#22272F}
+.dl b{display:block;font-family:var(--serif);font-size:20px;margin-bottom:3px;color:var(--paper)}
+.dl span{font-size:13.5px;color:#A8AEB6}
+.hideNonTrap .step > *:not(.trap):not(.shead):not(.meta){display:none}
+.hideNonTrap .nogo{display:none}
+footer{border-top:1px solid var(--line);padding-top:26px;margin-top:56px;font-size:13px;color:var(--ink3)}
+</style></head><body>
+<div class="shell">
+<aside class="side">
+ <div class="brand"><small>Rebuild guide</small>Klang Valley Rail Watch</div>
+ <div class="prog"><div class="progbar"><div class="progfill"></div></div>
+  <div class="progtxt">0 of 8 steps done</div></div>
+ <nav class="nav"><a href="#top">Overview</a><a href="#s1">1 Run it without Fabric</a><a href="#s2">2 Know the data</a><a href="#s3">3 Lakehouse and load</a><a href="#s4">4 What the new line changed</a><a href="#s5">5 Forecast and flags</a><a href="#s6">6 Model and report</a><a href="#s7">7 Schedule and email</a><a href="#s8">8 Share a snapshot</a><a href="#limits">Known limits</a><a href="#source">Source</a></nav>
+ <label class="tog"><input type="checkbox" id="trapOnly"> Show only the gotchas</label>
+</aside>
+<main class="main">
+<section id="top"><div class="hero"><div class="kick">Rebuild guide &middot; Microsoft Fabric and Power BI</div><h1>Klang Valley Rail Watch</h1>
+<p class="lede">What did a new rail line do to the old ones, and what will the next 14 days look like?</p>
+<div class="facts"><div class="fact"><b>677,558</b><span>trips a day in the latest 28 days</span></div><div class="fact"><b>33,373</b><span>trips a day on the Shah Alam Line since fares began, half the first-year estimate</span></div><div class="fact"><b>6.3%</b><span>average forecast miss, against 8.9% for last week's same weekday</span></div></div>
+<p class="plain" style="margin-top:22px"><b>Real open data, to 25 December 2026.</b> The public report is a snapshot of that date and does not update. You can run everything on a laptop in about 20 minutes, or build the daily version on Fabric in about two hours.</p>
+<p><a href="https://app.powerbi.com/view?r=eyJrIjoiM2MxYzNmYTEtZDdkNi00NjMzLTljNzAtZGRjYmI1NjUyZTQ0IiwidCI6IjQ5MDk0YTAyLTRjNzktNGEyYy1iZDdmLThlZTBmMjgzN2Y0MSJ9"><b>Open the report</b></a> &middot; <a href="https://github.com/BIVenture2025/klang-valley-rail-watch"><b>Source on GitHub</b></a> &middot; <a href="https://github.com/BIVenture2025/klang-valley-rail-watch/archive/refs/heads/main.zip">Download ZIP</a> &middot; <a href="https://github.com/BIVenture2025/klang-valley-rail-watch/blob/main/docs/BUILD_RECORD.md">Build record</a></p>
+</div></section>
+
+<section id="s1"><div class="step">
+ <div class="shead"><div class="sno">1</div><h3>Run it without Fabric first</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 20 min</p>
+ 
+<p class="plain">You can have the whole report on your own computer before you touch a workspace. You need Python 3.10 or later and Power BI Desktop. The model uses DAX functions, so take a Desktop version from 2026.</p>
+<div class="code"><pre>git clone https://github.com/BIVenture2025/klang-valley-rail-watch.git
+cd klang-valley-rail-watch
+pip install -r requirements.txt
+python offline.py</pre></div>
+<p>It downloads about 24 MB from data.gov.my, checks every file, builds the tables and writes a Power BI project. Open the <code>.pbip</code> file in the new folder <code>work/report</code> and press <b>Refresh</b>. There is no path to set and nothing to sign in to.</p>
+<figure><img src="img/network_today.jpg" alt="Network today: the last day in the data against the forecast, and each line against a year earlier" loading="lazy"><figcaption>Network today: the last day in the data against the forecast, and each line against a year earlier</figcaption></figure><div class="note">Your figures will be newer than the ones on this page. Everything here uses trips to 25 December 2026. The forecast can also differ by one or two percent with another version of scikit-learn.</div>
+</div></section>
+<section id="s2"><div class="step">
+ <div class="shead"><div class="sno">2</div><h3>Know the data</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 10 min</p>
+ 
+<p class="plain">Three open sources, all from data.gov.my under CC BY 4.0:</p>
+<table><thead><tr><th style="width:34%">File</th><th>What it gives</th></tr></thead><tbody>
+<tr><td>Rapid Rail trips, one file a year</td><td>Trips per day between every pair of stations, since January 2023. New days arrive the next day in the late afternoon</td></tr>
+<tr><td>Public transport headline</td><td>Daily trips per line, audited, released once a month</td></tr>
+<tr><td>GTFS static, Rapid Rail KL</td><td>The position of each station</td></tr>
+</tbody></table>
+<div class="why"><b>The files carry their own answer key.</b> Each one has rows for "All Stations". The sum of the station pairs has to equal those rows, station by station and day by day. Drop them from the analysis, and keep them for the check.</div><details class="trap"><summary>Two totals that are both right</summary><div class="body"><p>The station file counts a journey once on the older lines. The line file counts it on every line it uses. The two never match, so the report says on the chart which one it shows.</p><p>The Shah Alam Line has its own gates. A traveller who changes between it and another line is counted twice in the station file, once on each side.</p></div></details>
+</div></section>
+<section id="s3"><div class="step">
+ <div class="shead"><div class="sno">3</div><h3>Create the lakehouse and load the engine</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 15 min</p>
+ 
+<p class="plain">The scripts in <code>fabric/</code> use the Fabric REST API with your own Azure CLI sign-in. You need a workspace on a Fabric capacity; a trial works.</p>
+<div class="code"><pre>az login
+cd fabric
+python setup.py &lt;your-workspace-id&gt;     # creates the lakehouse LH_KVRail, writes ids.json
+python up_engine.py                     # uploads engine/ and a manifest with a checksum per file
+python jobs.py deploy NB_Rail_Daily
+python jobs.py submit NB_Rail_Daily RunNotebook
+python jobs.py poll NB_Rail_Daily       # Completed after about 10 minutes</pre></div>
+<p>The notebook fetches a file only when it changed, checks it, builds 14 tables and reads each one back. Its verdict goes to <code>Files/runs/daily_latest.json</code>: <code>RAIL_OK</code> or <code>RAIL_BLOCKED</code>.</p>
+<div class="why"><b>Check before you write.</b> When a file fails a check, the run stops before any table is touched, so the report keeps yesterday's good numbers. An extra trip, a missing day and a repeated row were planted to test this. All three were blocked.</div><details class="tech"><summary>Why the engine is one plain Python file</summary><div class="body"><p><code>rail.py</code> uses pandas and scikit-learn and knows nothing about Fabric. The same file runs on a laptop and in the notebook, so it can be tested in seconds. The notebook compares its checksum with the manifest before it runs, so a half-finished upload cannot be used.</p></div></details>
+</div></section>
+<section id="s4"><div class="step">
+ <div class="shead"><div class="sno">4</div><h3>Ask what the new line changed</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 15 min</p>
+ 
+<p class="plain">The Shah Alam Line opened on 29 June 2026 and was free until the end of July. Fares began on 1 August. Did it bring new riders, or move old ones?</p>
+<ol><li>Put the older stations in three groups by distance to the new line: linked (within 0.5 km), nearby (within 5 km) and the rest.</li>
+<li>For each station take the average working day from August to the last full month, and the same months a year earlier.</li>
+<li>Expected is last year's level times the growth that station already showed before the opening.</li>
+<li>Take away the change seen at the rest of the network, so a good or bad season does not count as an effect.</li></ol>
+<figure><img src="img/shah_alam_line.jpg" alt="Shah Alam Line: 33,373 trips a day since fares began, half of the first-year estimate" loading="lazy"><figcaption>Shah Alam Line: 33,373 trips a day since fares began, half of the first-year estimate</figcaption></figure>
+<p>The two linked stations gained 8,855 entries a working day. The 18 nearby stations are 4,230 below expected, which equals 48% of that gain.</p>
+<div class="warn"><b>A comparison, not proof of cause.</b> Other things changed in the same months. The report says so beside the figure, and so should anyone who quotes it.</div><details class="trap"><summary>Growth that includes the new line</summary><div class="body"><p>Trips are up 12.7% on a year earlier. That includes a line that did not exist then. On the older lines alone it is 7.7%. Show both, side by side.</p></div></details>
+</div></section>
+<section id="s5"><div class="step">
+ <div class="shead"><div class="sno">5</div><h3>Forecast 14 days and flag the odd ones</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 15 min</p>
+ 
+<p class="plain">For each station, start from the median of its last four ordinary days of the same weekday. A gradient boosting model then learns how far a day moves from that level: public holidays, the day before and after, the month, the recent trend.</p>
+<figure><img src="img/forecast.jpg" alt="Forecast: the next 14 days, the average miss by type of day, and the days that did not fit" loading="lazy"><figcaption>Forecast: the next 14 days, the average miss by type of day, and the days that did not fit</figcaption></figure>
+<table><thead><tr><th style="width:40%">Average miss per station and day</th><th>This forecast</th><th>Last week's same weekday</th></tr></thead><tbody>
+<tr><td>All days</td><td>6.3%</td><td>8.9%</td></tr><tr><td>Public holidays</td><td>13.6%</td><td>29.9%</td></tr></tbody></table>
+<p>Twelve weekly tests, each trained only on what was known at that time. The notebook stops if the forecast ever becomes worse than the simple rule.</p>
+<details class="trap"><summary>The biggest crowd was not flagged</summary><div class="body"><p>A day is unusual when it is four times the station's usual miss away from the forecast. Bukit Jalil serves a stadium, so match days had made its usual miss very wide, and a concert with 52,425 entries passed as normal. The usual miss now has a ceiling. Test an alarm with an event you already know.</p></div></details><details class="trap"><summary>A range that promises too much</summary><div class="body"><p>The low-to-high range was built to hold 80% of days. On weeks it had not seen, it held 74%. The report shows the 74%.</p></div></details>
+</div></section>
+<section id="s6"><div class="step">
+ <div class="shead"><div class="sno">6</div><h3>Build and deploy the model and the report</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 15 min</p>
+ 
+<p class="plain">One script writes the Direct Lake model (15 tables, 70 measures, 9 DAX functions) and six report pages.</p>
+<div class="code"><pre>python deploy_bi.py build model refresh report
+python deploy_bi.py facts               # 25 figures against the SQL count</pre></div>
+<p>The 25 expected figures come from <code>checks/facts_build.py</code>. It counts them from the raw files in SQL and shares no code with the engine. They hold for data to 25 December 2026, so for newer data run it again on your own download first:</p>
+<div class="code"><pre>python checks/facts_build.py work/raw engine/holidays_kl_selangor.csv checks/facts.json</pre></div><figure><img src="img/stations.jpg" alt="Stations: growth, weekday pattern and the busiest stations" loading="lazy"><figcaption>Stations: growth, weekday pattern and the busiest stations</figcaption></figure><details class="trap"><summary>Every weekday showed the same number</summary><div class="body"><p>When a measure filters the date column of a relationship, Power BI clears every other filter on the calendar, the weekday on the axis included. Put it back with <code>VALUES ( dim_date[Weekday] )</code> inside <code>CALCULATE</code>. The totals were right, so only looking at the chart showed it.</p></div></details><details class="trap"><summary>"Error fetching data" on one table</summary><div class="body"><p>The routes table shows a start and an end station from two copies of the same dimension. Both columns were called Station, and the visual could not load. Give the second one its own name: Destination.</p></div></details><details class="trap"><summary>Click every filter before you share</summary><div class="body"><p>All totals were right and the filters still had three faults. The headline said "All stations" with one line chosen. The routes table went empty for a quiet pair of stations, because a hidden limit of 800 trips still applied. And the hover buttons of a filter covered the page buttons below it. No automatic check found these. Ten minutes of clicking did.</p></div></details>
+</div></section>
+<section id="s7"><div class="step">
+ <div class="shead"><div class="sno">7</div><h3>Schedule it, and write the morning email</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 10 min</p>
+ <div class="code"><pre>python pipeline.py                      # daily at 05:20 Malaysia time, two retries</pre></div>
+<p>The notebook raises an error when a check fails, so the pipeline fails too and the schedule history tells the truth.</p>
+<p>For the email, build a Power Automate flow with a daily trigger after the load. It runs one DAX query against the model, then sends the headline figures and the list of unusual stations. Compare the data date with the last one, and add a line when there is no newer data.</p>
+<figure><img src="img/routes.jpg" alt="Routes: where trips start and end, by line and by station" loading="lazy"><figcaption>Routes: where trips start and end, by line and by station</figcaption></figure>
+</div></section>
+<section id="s8"><div class="step">
+ <div class="shead"><div class="sno">8</div><h3>Share a snapshot</h3>
+ <label class="chk"><input type="checkbox"> done</label></div>
+ <p class="meta">about 10 min</p>
+ 
+<p class="plain">The public report is not the daily one. It is a second model with the same tables and measures and the data packed inside, so it does not need the lakehouse or a capacity.</p>
+<div class="code"><pre>python offline.py       # writes the snapshot version</pre></div><div class="why"><b>Say the date.</b> A snapshot that looks live misleads people. The data date stands on every page, and the Guide page says that the copy does not update.</div><details class="trap"><summary>Headings in a newspaper font</summary><div class="body"><p>A phone or a Mac has no Segoe UI. If the theme names only that font, headings fall back to a serif font. Write the whole list in the theme, as Power BI Desktop does, and open the public link once on another device.</p></div></details>
+</div></section><h2 id="limits">Known limits</h2>
+<ul><li>Known events are typed in by hand from news reports, in <code>engine/events.csv</code>. A name beside an unusual day does not prove that it was the cause.</li>
+<li>Public holidays run to the end of 2027. The Islamic holidays of 2027 are estimates.</li>
+<li>The comparison before and after the Shah Alam Line stops moving after December 2026.</li>
+<li>Shah Alam Line trips join the station file on the first paid day, 1 August 2026.</li>
+<li>A traveller who changes between the Shah Alam Line and another line is counted once on each side, so part of the growth in trips is double counting. The figure without that line avoids most of it.</li>
+<li>Entries count people at the gates, not how full the trains are.</li></ul>
+<h2 id="source">Source</h2>
+<p>Data: <a href="https://data.gov.my/">data.gov.my</a> (Prasarana), CC BY 4.0, changed by the calculations described here. This is an independent analysis with no link to Prasarana, Rapid KL or the Government of Malaysia.</p>
+
+<footer>Built by <b>Yeong Wai Son</b>, Kuala Lumpur &middot; <a href="https://github.com/BIVenture2025/klang-valley-rail-watch">Source on GitHub</a> &middot; MIT licence. Data: data.gov.my, CC BY 4.0. Independent analysis, no link with Prasarana, Rapid KL or the Government of Malaysia.</footer>
+</main></div>
+<script>
+const boxes=[...document.querySelectorAll('.chk input')];
+const fill=document.querySelector('.progfill'),ptxt=document.querySelector('.progtxt');
+function upd(){const n=boxes.filter(b=>b.checked).length;
+ fill.style.width=(n/boxes.length*100)+'%';ptxt.textContent=n+' of '+boxes.length+' steps done';}
+boxes.forEach(b=>b.addEventListener('change',()=>{b.closest('.step').classList.toggle('done',b.checked);upd();}));
+upd();
+document.querySelectorAll('.code').forEach(c=>{const b=document.createElement('button');
+ b.className='cp';b.textContent='Copy';
+ b.onclick=()=>navigator.clipboard.writeText(c.querySelector('pre').innerText).then(()=>{
+  b.textContent='Copied';b.classList.add('ok');setTimeout(()=>{b.textContent='Copy';b.classList.remove('ok')},1400)});
+ c.appendChild(b);});
+const links=[...document.querySelectorAll('.nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+ links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}),
+ {rootMargin:'-12% 0px -78% 0px'}).observe&&secs.forEach(s=>
+ new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)
+ links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}),
+ {rootMargin:'-12% 0px -78% 0px'}).observe(s));
+document.getElementById('trapOnly').addEventListener('change',e=>
+ document.body.classList.toggle('hideNonTrap',e.target.checked));
+</script></body></html>

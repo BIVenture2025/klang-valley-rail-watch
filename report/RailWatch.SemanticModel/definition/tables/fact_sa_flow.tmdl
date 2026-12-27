@@ -1,0 +1,39 @@
+/// Shah Alam Line trips per day by where they start or end.
+table fact_sa_flow
+	lineageTag: 0aae1b74-d978-5820-9e66-51db07fa6ca5
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: f502a1e4-a34f-5748-b874-fa816e58401c
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Where a Shah Alam Line trip starts or ends.
+	column TripKind
+		dataType: string
+		lineageTag: b009a2a5-7915-58dd-b05a-79d913161b21
+		summarizeBy: none
+		sourceColumn: TripKind
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trips
+		dataType: int64
+		isHidden
+		lineageTag: 416dc0d0-a989-5629-b075-84ae97682fec
+		summarizeBy: none
+		sourceColumn: Trips
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sa_flow = entity
+		mode: directLake
+		source
+			entityName: fact_sa_flow
+			expressionSource: 'DirectLake - LH_KVRail'
+

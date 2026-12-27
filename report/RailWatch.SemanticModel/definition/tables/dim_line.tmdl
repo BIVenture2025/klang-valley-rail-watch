@@ -1,0 +1,56 @@
+/// Six rail lines.
+table dim_line
+	lineageTag: 96ef14aa-da39-5b64-9265-d351656d397f
+
+	column LineCode
+		dataType: string
+		isHidden
+		lineageTag: 2c77c17e-237f-5816-8464-fd0f11c7e70d
+		summarizeBy: none
+		sourceColumn: LineCode
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Rail line. The publisher counts the Ampang and Sri Petaling lines together.
+	column Line
+		dataType: string
+		lineageTag: 550c190d-d956-55dc-a8d1-91f5129cfa58
+		summarizeBy: none
+		sourceColumn: Line
+		sortByColumn: LineOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	/// LRT, MRT or Monorail.
+	column Mode
+		dataType: string
+		lineageTag: 6944276c-3a9c-54ec-9030-e102716259c7
+		summarizeBy: none
+		sourceColumn: Mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineColour
+		dataType: string
+		isHidden
+		lineageTag: a935e6d3-2948-5c3c-b4a3-afcf9121586d
+		summarizeBy: none
+		sourceColumn: LineColour
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineOrder
+		dataType: int64
+		isHidden
+		lineageTag: f5bfb711-fc99-5ed9-b93d-f40ddc5c9553
+		summarizeBy: none
+		sourceColumn: LineOrder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_line = entity
+		mode: directLake
+		source
+			entityName: dim_line
+			expressionSource: 'DirectLake - LH_KVRail'
+

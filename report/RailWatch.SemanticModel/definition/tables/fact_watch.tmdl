@@ -1,0 +1,84 @@
+/// Last 28 days: actual entries against the forecast made up to a week earlier.
+table fact_watch
+	lineageTag: 4dec9c9f-f9f3-56bd-9f01-442a8b8e9dd2
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: cd374d6e-b33d-5749-8426-54590a4faa05
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column StationCode
+		dataType: string
+		isHidden
+		lineageTag: d96c5c5c-9655-5782-92ec-d50045554cc3
+		summarizeBy: none
+		sourceColumn: StationCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Actual
+		dataType: double
+		isHidden
+		lineageTag: 4ad8d5e5-66e2-593c-9b5f-a9d3155fd99d
+		summarizeBy: none
+		sourceColumn: Actual
+
+		annotation SummarizationSetBy = Automatic
+
+	column Expected
+		dataType: double
+		isHidden
+		lineageTag: a3bbfef2-130b-53b5-9719-e76b883b6609
+		summarizeBy: none
+		sourceColumn: Expected
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gap
+		dataType: double
+		isHidden
+		lineageTag: 98ee3f33-1648-5139-9b27-09e6fdb1d44e
+		summarizeBy: none
+		sourceColumn: Gap
+
+		annotation SummarizationSetBy = Automatic
+
+	column Score
+		dataType: double
+		isHidden
+		lineageTag: e7b2ad0b-f710-5d5f-bd77-ed2534fd0b4f
+		summarizeBy: none
+		sourceColumn: Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsUnusual
+		dataType: int64
+		isHidden
+		lineageTag: 6cd9e248-093c-5756-8c93-e0473a1ce273
+		summarizeBy: none
+		sourceColumn: IsUnusual
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Above expected, Below expected or As expected.
+	column Direction
+		dataType: string
+		lineageTag: 4560b511-9853-5440-91c9-901c88b095de
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_watch = entity
+		mode: directLake
+		source
+			entityName: fact_watch
+			expressionSource: 'DirectLake - LH_KVRail'
+

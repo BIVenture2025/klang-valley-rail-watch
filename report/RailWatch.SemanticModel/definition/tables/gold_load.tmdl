@@ -1,0 +1,105 @@
+/// Data checks on each file at the last load.
+table gold_load
+	lineageTag: 6edbe7ea-6556-5f4b-8635-98bbf7af7d2c
+
+	/// File from data.gov.my.
+	column FileName
+		dataType: string
+		lineageTag: 32dac2ad-415e-51e6-9858-d2a9ad696702
+		summarizeBy: none
+		sourceColumn: FileName
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Last day in the file.
+	column DataTo
+		dataType: string
+		lineageTag: 4621f6a5-9a35-5a0b-9522-f6a1d9254d6c
+		summarizeBy: none
+		sourceColumn: DataTo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Rows in the file.
+	column RowsRead
+		dataType: int64
+		formatString: #,0
+		lineageTag: 589a4ee3-d9dd-52fa-bf94-879a730065d5
+		summarizeBy: none
+		sourceColumn: RowsRead
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Trips added up from every pair of stations.
+	column Trips
+		dataType: int64
+		formatString: #,0
+		lineageTag: fc315098-e0c1-5a25-888f-b3942c7e5ddd
+		summarizeBy: none
+		sourceColumn: Trips
+
+		annotation SummarizationSetBy = Automatic
+
+	/// The publisher's own total in the same file.
+	column PublisherTrips
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4a2b4caf-6b8e-57cc-8bc0-040d93921dd7
+		summarizeBy: none
+		sourceColumn: PublisherTrips
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Days with no data.
+	column MissingDays
+		dataType: int64
+		formatString: 0
+		lineageTag: d8a75d00-c8ae-5f5a-951b-bc680ac468b3
+		summarizeBy: none
+		sourceColumn: MissingDays
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Repeated rows.
+	column Duplicates
+		dataType: int64
+		formatString: 0
+		lineageTag: 445ffc44-9ea0-512c-b1dd-79497c98b93e
+		summarizeBy: none
+		sourceColumn: Duplicates
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Passed or Failed.
+	column Result
+		dataType: string
+		lineageTag: f7b8ccb3-a266-5a9c-ad6d-d55b80b54afa
+		summarizeBy: none
+		sourceColumn: Result
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Load time, Malaysia time.
+	column LoadedAt
+		dataType: string
+		lineageTag: a3b32be1-3112-59b7-bcb8-e79981dd4fd6
+		summarizeBy: none
+		sourceColumn: LoadedAt
+
+		annotation SummarizationSetBy = Automatic
+
+	column Changed
+		dataType: int64
+		isHidden
+		lineageTag: 140adad9-2e78-5eae-ab87-28467ea6b447
+		summarizeBy: none
+		sourceColumn: Changed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_load = entity
+		mode: directLake
+		source
+			entityName: gold_load
+			expressionSource: 'DirectLake - LH_KVRail'
+

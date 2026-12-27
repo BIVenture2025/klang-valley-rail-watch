@@ -1,0 +1,48 @@
+/// Entries and exits per station and day, added up from the station-to-station file.
+table fact_station_day
+	lineageTag: d611d2fa-a169-59be-a879-1ccec07fc72e
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: d5d4e1e8-9700-559f-9c81-c9e3199302fc
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column StationCode
+		dataType: string
+		isHidden
+		lineageTag: 02e1a12d-e684-5a11-9286-44fb4650db90
+		summarizeBy: none
+		sourceColumn: StationCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Entries
+		dataType: int64
+		isHidden
+		lineageTag: 1ea437ef-0901-5bbb-8789-6b59191d0225
+		summarizeBy: none
+		sourceColumn: Entries
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exits
+		dataType: int64
+		isHidden
+		lineageTag: 780f018a-8955-57db-80bd-bfe189f0bd04
+		summarizeBy: none
+		sourceColumn: Exits
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_station_day = entity
+		mode: directLake
+		source
+			entityName: fact_station_day
+			expressionSource: 'DirectLake - LH_KVRail'
+

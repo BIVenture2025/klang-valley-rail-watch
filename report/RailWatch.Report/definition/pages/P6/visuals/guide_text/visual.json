@@ -1,0 +1,220 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.11.0/schema.json",
+  "name": "guide_text",
+  "position": {
+    "x": 24,
+    "y": 118,
+    "z": 35,
+    "height": 340,
+    "width": 1232,
+    "tabOrder": 35
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "How each number is made",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#16181D",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Trips: from the station-to-station file, counted at the station where they start. The file is published daily, about a day behind, and counts trips, not people. The Shah Alam Line joins this file on 1 August 2026, the first paid day.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#4B5260"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Line totals: from the publisher's audited daily figures, released monthly. They are never added up from the station file, as the publisher advises. A trip over two lines counts on both.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#4B5260"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Shah Alam Line comparison: working-day entries from August against last year's level, moved by the growth each station showed from January to June. Linked to the line = the gap left after taking out the change at stations more than 5 km away. Interchanges are the older stations within 0.5 km: Glenmarie and Bandar Utama.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#4B5260"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Forecast: entries per station for 14 days, from the station's usual level for the weekday, public holidays, recent trend and last year. It is refitted each day and tested on 12 past fortnights.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#4B5260"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Unusual day: entries at least 4 times the station's usual miss, 20% and 500 entries away from a forecast made up to a week earlier.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#4B5260"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "What the data cannot say: why entries changed, how many people travelled, or where a traveller went after changing to the Shah Alam Line.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#4B5260"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "First-year estimate: 67,000 riders a day, as Prasarana gave it at the opening in June 2026. Public holidays: Kuala Lumpur and Selangor.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#4B5260"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D9DCE1'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "14L"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "14L"
+                }
+              }
+            },
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "10L"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "10L"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

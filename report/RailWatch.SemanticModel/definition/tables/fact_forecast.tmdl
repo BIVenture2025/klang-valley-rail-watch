@@ -1,0 +1,57 @@
+/// Entries expected per station for the next 14 days, with a range.
+table fact_forecast
+	lineageTag: 717ebeda-fe97-5cea-8c46-3c812976a708
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: dc086d7f-585b-572b-a948-1e6bd44c2b97
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column StationCode
+		dataType: string
+		isHidden
+		lineageTag: 0aad5185-643d-5676-9c1e-49560b36519f
+		summarizeBy: none
+		sourceColumn: StationCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast
+		dataType: double
+		isHidden
+		lineageTag: 61d6c532-74ae-5ae4-97b4-8ea1dcb713d6
+		summarizeBy: none
+		sourceColumn: Forecast
+
+		annotation SummarizationSetBy = Automatic
+
+	column Low
+		dataType: double
+		isHidden
+		lineageTag: f93e13e8-8e2e-501c-864c-92ed6c53676b
+		summarizeBy: none
+		sourceColumn: Low
+
+		annotation SummarizationSetBy = Automatic
+
+	column High
+		dataType: double
+		isHidden
+		lineageTag: 63b15712-7c2b-5c50-8ae3-363f6ea5be7f
+		summarizeBy: none
+		sourceColumn: High
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_forecast = entity
+		mode: directLake
+		source
+			entityName: fact_forecast
+			expressionSource: 'DirectLake - LH_KVRail'
+

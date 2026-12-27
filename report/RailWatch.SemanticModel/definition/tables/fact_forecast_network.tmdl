@@ -1,0 +1,49 @@
+/// Trips expected across the network, with a range.
+table fact_forecast_network
+	isHidden
+	lineageTag: 358c865f-c300-5f92-a7c1-af977bb62009
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: a7505884-f18e-5260-8f30-6c6c29201e9a
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Forecast
+		dataType: double
+		isHidden
+		lineageTag: 969e7616-9145-5d23-aab6-558eddd8ad23
+		summarizeBy: none
+		sourceColumn: Forecast
+
+		annotation SummarizationSetBy = Automatic
+
+	column Low
+		dataType: double
+		isHidden
+		lineageTag: e22b9bac-cf05-596d-839e-625e687fb534
+		summarizeBy: none
+		sourceColumn: Low
+
+		annotation SummarizationSetBy = Automatic
+
+	column High
+		dataType: double
+		isHidden
+		lineageTag: d0cb4592-1476-53f0-ad9b-fb1f802019a0
+		summarizeBy: none
+		sourceColumn: High
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_forecast_network = entity
+		mode: directLake
+		source
+			entityName: fact_forecast_network
+			expressionSource: 'DirectLake - LH_KVRail'
+

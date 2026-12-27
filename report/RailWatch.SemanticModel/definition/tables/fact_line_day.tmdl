@@ -1,0 +1,39 @@
+/// The publisher's audited daily trips per line, released monthly.
+table fact_line_day
+	lineageTag: 1356e225-9339-5f6d-b3c2-2460ed6d7208
+
+	column Date
+		dataType: dateTime
+		isHidden
+		lineageTag: 509bad5e-435e-561a-b2fd-7bf0c9aca7bd
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineCode
+		dataType: string
+		isHidden
+		lineageTag: 52aebe51-4df7-5b1e-84f9-c8915db131a0
+		summarizeBy: none
+		sourceColumn: LineCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trips
+		dataType: int64
+		isHidden
+		lineageTag: 292d7fef-473c-5bf7-bf25-920b8f1b521b
+		summarizeBy: none
+		sourceColumn: Trips
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_line_day = entity
+		mode: directLake
+		source
+			entityName: fact_line_day
+			expressionSource: 'DirectLake - LH_KVRail'
+
