@@ -365,7 +365,7 @@ def p1():
 def p2():
     pg = "P2"
     v = header(pg, '"The Shah Alam Line carries " & ' + n0("Shah Alam Line Daily Average") + ' & " trips a day, " & FORMAT ( [Share of Estimate], "0%" ) & " of the first-year estimate"',
-               '="The two linked stations gained " & FORMAT ( [Interchange Gain], "#,0" ) & " entries a working day. Nearby stations fell " & FORMAT ( -[Nearby Change], "#,0" ) & " below expected, " & FORMAT ( [Moved Share], "0%" ) & " of that gain."')
+               '="The two linked stations gained " & FORMAT ( [Interchange Gain], "#,0" ) & " entries a working day. Nearby stations fell " & FORMAT ( -[Nearby Change], "#,0" ) & " below expected, " & FORMAT ( [Moved Share], "0%" ) & " of that gain. A comparison, not proof of cause."')
     v.append(lines(ch("sa_trend", "lineChart", 24, Y0, 760, 250, column("dim_date", "Date"), [m("Shah Alam Line Trips", "Trips"), m("First-Year Estimate", "First-year estimate")], pg,
                       "Trips a day since opening on 29 June 2026", '="Free until 31 July: " & ' + n0("Shah Alam Line Free Period Average") + ' & " a day. Since fares began: " & ' + n0("Shah Alam Line Daily Average") + ' & ". Audited data to " & FORMAT ( Local.Setting ( _measures[LineDataTo] ), "d mmm yyyy" ) & "."',
                       "Line chart of daily Shah Alam Line trips since opening with the first-year estimate.", labels=False, value_axis=True, legend=True, sort=by_column("dim_date", "Date"),
